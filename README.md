@@ -1,78 +1,41 @@
-<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ar.md">العربية</a></p>
-<p align="center">Video tutorials: <a href="https://www.youtube.com/@pwfauth">youtube.com/@pwfauth</a></p>
+**English** · [العربية](README.ar.md) · [Türkçe](README.tr.md) · [简体中文](README.zh-CN.md)
 
-# PWF Auth C# Desktop Client
+# PWF Auth · C# desktop client
 
-This revision uses **PWFAuth 1.7.0**. The included NuGet.Config restores the verified official SDK from vendor/; the same package is on nuget.org. PWFAuth 1.4.0 and older cannot talk to the current server (it signs its replies with a new key), so update older copies
+Sign in to a Windows Forms app with a license key or a customer account. The dashboard shows how much time is left and gives the customer a number they can share with support.
 
-An English Windows Forms sample for the official
-[`PWFAuth` NuGet package](https://www.nuget.org/packages/PWFAuth) (version 1.7.0)
-on .NET Framework 4.8.1. The application:
+[v1.3.0](https://github.com/pwfauth/pwfauth-csharp-client/releases/tag/v1.3.0) · [PWFAuth 1.11.1](https://www.nuget.org/packages/PWFAuth/1.11.1) · [Upgrade guide](MIGRATION.md) · [Customer portal](https://pwfauth.com/customer) · [Video guide](https://youtu.be/9el-Mx-jdGo)
 
-- signs in with a license key;
-- keeps the session alive with the background heartbeat;
-- signs out when the server ends the session;
-- shows the complete login response in a dashboard;
-- keeps a value on the server for the key (a user variable)
+![Windows UI with sample data](docs/login.png)
 
-![The dashboard after signing in](docs/dashboard.png)
+## Run on Windows
 
-## What it shows
+Windows · .NET 8 SDK · .NET Framework 4.8.1
 
-- **Sign in with a license key.** `LoginAsync` binds the key to this computer. The dashboard then shows:
-  - the key's status, type, expiry and time left;
-  - who sold the key;
-  - every field of the reply
-- **The kill switch.** `StartHeartbeat` runs after sign-in. When you ban, pause or
-  reset the key in your dashboard, or it expires, the package raises
-  `SessionEnded`, and the app returns to the sign-in page with the reason. The
-  event arrives on the UI thread, so no `Invoke` is needed
-- **Move a license to a new PC.** When the key is bound to another computer, the
-  sign-in page offers **Move this license to this PC**. This uses
-  `ResetHardwareIdAsync`, then signs in again. The developer's cooldown applies
-  between two moves (12 hours by default)
+Use a test app. Enter its 64-character hexadecimal app secret in the masked field or set `PWFAUTH_SECRET` for the process. Use a test key or customer account from the same app. Signing in can link this PC to a license.
 
-  ![Move this license to this PC](docs/move-license.png)
+[PWFAuthCSharp](PWFAuthCSharp/) · .NET Framework 4.8.1
 
-- **User variables.** After sign-in the app reads `sample_opens`, adds one and
-  saves it with `GetVariableAsync` / `SetVariableAsync`, shows "Opened N times
-  with this key" under the title, and lists every variable of the key
-  (`GetVariablesAsync`) in the details table. Open the key in your panel
-  (**Licences → the key → Variables**): the count is there, and a value you
-  change there is what the app reads next time. Variables follow the key to a
-  new PC
-- **Clear errors.** The app shows a plain message when:
-  - there is no internet connection;
-  - the server refuses the application secret (HTTP 401);
-  - the secret in `App.config` is still the placeholder
-- **Clean sign-out.** **Sign Out** and closing the window both end the session on
-  the server right away
-
-The package also repairs a wrong PC clock by itself. It refuses a reply that
-claims success without encryption
-
-## Requirements
-
-- Windows 10 or later
-- Visual Studio with the .NET desktop development workload
-- .NET Framework 4.8.1
-
-## Configure
-
-Set the 64-character application secret in
-`PWFAuthCSharp/App.config`:
-
-```xml
-<add key="PWFAuthAppSecret" value="YOUR_64_CHARACTER_APP_SECRET" />
+```powershell
+dotnet run --project PWFAuthCSharp/PWFAuthCSharp.csproj -c Release
 ```
 
-Configure the secret before distribution and never commit it. The endpoint is fixed to `https://pwfauth.com`; environment overrides are ignored
+## What to try
 
-## Build and run
+1. Choose **License key** or **Account**. For key sign-ins, the sample increments the server variable `sample_opens`.
+2. Open **Add-ons** to refresh access or redeem an add-on key. In **Protected files**, enter the resource name configured for this app.
+3. Use **Diagnostics** to copy the sample version, SDK version, sign-in method, heartbeat interval and verification mode. The dashboard below uses fictional data.
 
-1. Open `PWFAuthCSharp.slnx` in Visual Studio
-2. Restore NuGet packages when prompted
-3. Select `Debug | Any CPU` and press `F5`
+![Windows UI with sample data](docs/dashboard.png)
 
-Upgrading from an older copy of this sample? Restore the NuGet packages once, so
-`PWFAuth` 1.7.0 replaces the older version in the `packages` folder
+The SDK verifies signed V2 replies and starts sending heartbeats after the sample signs in. The app closes the session view if the server ends access. For support, share the eight-digit Support ID when available. Keep passwords, keys and app secrets private.
+
+A device move disconnects **every device** on that license. Check the cooldown and confirm only if you intend to move it. Downloaded files are verified and saved on request. The sample never runs them.
+
+## Offline checks
+
+```powershell
+.\tests\test.ps1
+```
+
+[SDK](https://github.com/pwfauth/pwfauth-dotnet) · [PWF Auth](https://pwfauth.com/) · [YouTube](https://www.youtube.com/@pwfauth) · [MIT](LICENSE)

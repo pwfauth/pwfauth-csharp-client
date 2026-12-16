@@ -8,3 +8,7 @@ packages/
 *.sln.docstates
 TestResults/
 *.nupkg
+
+.env
+.env.*
+*.user.config

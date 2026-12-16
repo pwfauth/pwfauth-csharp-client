@@ -1,46 +1,16 @@
-# Upgrading existing applications
+# Upgrading to 1.3.0
 
-Existing installed, version-pinned SDKs are unchanged. This release does not modify
-your source tree, app IDs, license keys, users or database. Floating dependency
-ranges can select a new release during a future install/update; use a lockfile and
-test the upgrade before distributing it to customers.
+Keep your own app settings and custom code. Merge the changes into a test branch first. The sample pins the official PWFAuth NuGet package to 1.11.1. Copy the new project references, NuGet.Config and vendor directory together, or restore that exact package from nuget.org in your own project.
 
-Preserve your own changes: upgrade the SDK dependency in your application, or merge
-the SDK changes into your fork. Do not replace your entire customized application
-with an example repository. Resolve source conflicts normally; no existing remote
-history was rewritten for this release.
+The client still targets .NET Framework 4.8.1. The project now uses the SDK format and PackageReference. Restore the project instead of copying the previous packages directory. Open the .csproj directly if your Visual Studio cannot read .slnx files.
 
-## Intentional compatibility changes
+The app reads `PWFAUTH_SECRET` before the optional local `PWFAuthAppSecret` setting in App.config. Leave the placeholder in source control. The app prompts when neither is configured. A license sign-in still increments `sample_opens`. An account sign-in skips that counter. The dashboard no longer prints the full response. Use Diagnostics for a limited summary.
 
-- Only https://pwfauth.com is accepted. Self-hosted/staging/custom origins are rejected.
-- Every HTTP reply must be signed by the production response-signing key. Unsigned
-  mock servers, proxies and CDN error pages fail closed with a security exception.
-- Shared-secret encryption alone no longer authenticates a response.
-- The default transport validates TLS certificates and refuses redirects. Injected
-  custom HttpClient/fetch implementations are trusted application code and must
-  preserve both properties themselves; signature verification still applies.
-- The distributed example applications no longer read app-secret or server-URL
-  environment overrides. Configure the documented source constant or App.config
-  before building, and do not commit real secrets. Core SDK constructors still
-  accept the application's configured app secret.
+## Before distributing
 
-Login/heartbeat/logout calls remain available. Session handling, license identifiers
-and application data are not migrated. Existing users do not need replacement keys.
+1. Use a test app and enter its 64-character hexadecimal secret in the masked field or provide `PWFAUTH_SECRET` to the process. Keep credentials out of Git and command arguments. A desktop binary cannot keep an embedded secret private. Keep privileged operations on your server.
+2. Run `tests/test.ps1` on Windows with the .NET 8 SDK and the .NET Framework 4.8.1 runtime. Restore may need internet access. The tests use local fixtures and never sign in to a customer account.
+3. In a separate test app, sign in with a disposable key and an account in turn. Pause the test license and check that the heartbeat ends access. Verify add-on access with a test key, then try saving a protected file. A device move unlinks every device and may start a cooldown.
+4. If the SDK reports `CLIENT_TOO_OLD`, update the client. If a reply fails verification, stop and check the package and configuration. Keep the official endpoint and signed V2 verification enabled.
 
-## Upgrade checklist
-
-1. Preserve a backup/commit of your application's custom changes and dependency lockfile.
-2. Upgrade NuGet PWFAuth to 1.7.0 (1.4.0 and older cannot talk to the current server).
-3. Remove alternate server URLs; review custom transports and exception handling.
-4. Test a valid license, invalid license, heartbeat/logout, and offline behavior.
-5. Confirm that a security/transport exception never unlocks protected features.
-6. Rebuild and distribute your application. Old binaries do not update themselves.
-
-The production signing service was deployed before these SDKs and keeps the legacy
-protocol for older clients. Client authentication cannot prevent an attacker from
-patching an executable/source they control; enforce valuable operations server-side.
-
-## Package availability for this sample
-
-NuGet.Config uses the verified official NuGet package mirrored in vendor/.
-PWFAuth 1.7.0 is also available on nuget.org; the verified local package source remains supported.
+[Run the samples](README.md) · [SDK checksum](vendor/SHA256SUMS.txt)

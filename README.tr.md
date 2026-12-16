@@ -1,60 +1,41 @@
-<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>Türkçe</b> · <a href="README.ar.md">العربية</a></p>
-<p align="center">Video eğitimleri: <a href="https://www.youtube.com/@pwfauth">youtube.com/@pwfauth</a></p>
+[English](README.md) · [العربية](README.ar.md) · **Türkçe** · [简体中文](README.zh-CN.md)
 
-# PWF Auth C# Masaüstü İstemcisi
+# PWF Auth · C# masaüstü istemcisi
 
-Bu sürüm **PWFAuth 1.7.0** kullanır. Depodaki NuGet.Config, doğrulanmış resmi SDK'yı vendor/ klasöründen geri yükler; aynı paket nuget.org'da da bulunur. PWFAuth 1.4.0 ve daha eski sürümler mevcut sunucuyla iletişim kuramaz (sunucu yanıtlarını yeni bir anahtarla imzalar), bu yüzden eski kopyaları güncelleyin
+Windows Forms uygulamasına lisans anahtarı veya müşteri hesabıyla giriş yapın. Panel, kalan süreyi ve destek ekibiyle paylaşabileceğiniz numarayı gösterir.
 
-Resmi [`PWFAuth` NuGet paketi](https://www.nuget.org/packages/PWFAuth) (sürüm 1.7.0) için .NET Framework 4.8.1 üzerinde çalışan, İngilizce arayüzlü bir Windows Forms örneği. Uygulama:
+[v1.3.0](https://github.com/pwfauth/pwfauth-csharp-client/releases/tag/v1.3.0) · [PWFAuth 1.11.1](https://www.nuget.org/packages/PWFAuth/1.11.1) · [Geçiş rehberi](MIGRATION.md) · [Müşteri portalı](https://pwfauth.com/customer) · [Video](https://youtu.be/9el-Mx-jdGo)
 
-- lisans anahtarıyla oturum açar;
-- arka planda çalışan düzenli kontrol (heartbeat) ile oturumu açık tutar;
-- sunucu oturumu sonlandırdığında oturumu kapatır;
-- giriş yanıtının tamamını gösterge panelinde gösterir;
-- anahtar için sunucuda bir değer saklar (kullanıcı değişkeni)
+![Örnek verilerle Windows arayüzü](docs/login.png)
 
-![Oturum açtıktan sonra gösterge paneli](docs/dashboard.png)
+## Windows üzerinde çalıştırma
 
-## Neler gösteriliyor
+Windows · .NET 8 SDK · .NET Framework 4.8.1
 
-- **Lisans anahtarıyla oturum açma.** `LoginAsync`, anahtarı bu bilgisayara bağlar. Ardından gösterge paneli şunları gösterir:
-  - anahtarın durumu, türü, bitiş tarihi ve kalan süresi;
-  - anahtarı kimin sattığı;
-  - yanıttaki her alan
-- **Uzaktan durdurma (kill switch).** `StartHeartbeat`, oturum açıldıktan sonra çalışır. Anahtarı panelinizde yasakladığınızda, duraklattığınızda veya sıfırladığınızda ya da anahtarın süresi dolduğunda paket `SessionEnded` olayını tetikler ve uygulama, nedenini göstererek oturum açma sayfasına döner. Olay UI iş parçacığında gelir, bu yüzden `Invoke` gerekmez
-- **Lisansı yeni bir bilgisayara taşıma.** Anahtar başka bir bilgisayara bağlıysa oturum açma sayfası **Move this license to this PC** seçeneğini sunar. Bu seçenek `ResetHardwareIdAsync` metodunu çağırır ve ardından yeniden oturum açar. İki taşıma arasında geliştiricinin belirlediği bekleme süresi uygulanır (varsayılan olarak 12 saat)
+Bir test uygulaması kullanın. Uygulamanın 64 haneli onaltılık App Secret değerini gizli alana girin veya işlem için `PWFAUTH_SECRET` değişkenini ayarlayın. Aynı uygulamaya ait bir test anahtarı ya da müşteri hesabı seçin. Oturum açmak bilgisayarı lisansa bağlayabilir.
 
-  ![Move this license to this PC seçeneği](docs/move-license.png)
+[PWFAuthCSharp](PWFAuthCSharp/) · .NET Framework 4.8.1
 
-- **Kullanıcı değişkenleri.** Oturum açıldıktan sonra uygulama `sample_opens` değerini okur, bir artırır ve `GetVariableAsync` / `SetVariableAsync` ile kaydeder; başlığın altında "Opened N times with this key" yazısını gösterir ve anahtarın tüm değişkenlerini (`GetVariablesAsync`) ayrıntılar tablosunda listeler. Anahtarı panelinizde açın (**Licences → anahtar → Variables**): sayaç oradadır ve orada değiştirdiğiniz değer, uygulamanın bir sonraki sefer okuyacağı değerdir. Değişkenler anahtarla birlikte yeni bilgisayara taşınır
-- **Anlaşılır hata mesajları.** Uygulama şu durumlarda sade bir mesaj gösterir:
-  - internet bağlantısı yoksa;
-  - sunucu uygulama gizli anahtarını (app secret) reddederse (HTTP 401);
-  - `App.config` içindeki gizli anahtar hâlâ yer tutucu değerdeyse
-- **Temiz oturum kapatma.** **Sign Out** düğmesi de pencereyi kapatmak da oturumu sunucuda hemen sonlandırır
-
-Paket ayrıca yanlış ayarlanmış bilgisayar saatini kendiliğinden düzeltir ve şifreleme olmadan başarı bildiren yanıtları reddeder
-
-## Gereksinimler
-
-- Windows 10 veya üzeri
-- .NET masaüstü geliştirme iş yükü yüklü Visual Studio
-- .NET Framework 4.8.1
-
-## Yapılandırma
-
-64 karakterlik uygulama gizli anahtarını `PWFAuthCSharp/App.config` dosyasına yazın:
-
-```xml
-<add key="PWFAuthAppSecret" value="YOUR_64_CHARACTER_APP_SECRET" />
+```powershell
+dotnet run --project PWFAuthCSharp/PWFAuthCSharp.csproj -c Release
 ```
 
-Gizli anahtarı dağıtımdan önce ayarlayın ve asla depoya commit etmeyin. Uç nokta `https://pwfauth.com` olarak sabittir; ortam değişkenleriyle yapılan geçersiz kılmalar yok sayılır
+## Deneyebileceğiniz işlemler
 
-## Derleme ve çalıştırma
+1. **License key** veya **Account** seçin. Anahtarla girişte sunucudaki `sample_opens` sayacı bir artar.
+2. **Add-ons** bölümünde erişimi yenileyin veya eklenti anahtarı kullanın. **Protected files** bölümüne uygulamada tanımlı kaynak adını girin.
+3. Sürümleri, giriş yöntemini, denetim aralığını ve doğrulama modunu **Diagnostics** bölümünden kopyalayın. Aşağıdaki panel örnek veriler gösterir.
 
-1. `PWFAuthCSharp.slnx` dosyasını Visual Studio'da açın
-2. İstendiğinde NuGet paketlerini geri yükleyin
-3. `Debug | Any CPU` yapılandırmasını seçin ve `F5` tuşuna basın
+![Örnek verilerle Windows arayüzü](docs/dashboard.png)
 
-Bu örneğin eski bir kopyasından mı yükseltiyorsunuz? `packages` klasöründeki eski sürümün yerini `PWFAuth` 1.7.0'ın alması için NuGet paketlerini bir kez geri yükleyin
+SDK, V2 yanıtlarının imzasını doğrular. Oturum açılınca düzenli denetimler başlar. Sunucu erişimi sonlandırdığında uygulama oturum ekranını kapatır. Destek için varsa sekiz haneli Support ID değerini paylaşın. Anahtarları, parolaları ve uygulama sırrını gizli tutun.
+
+Lisans taşıma işlemi **tüm bağlı cihazların** bağlantısını keser. Onaylamadan önce bekleme süresini kontrol edin. Doğrulanan dosyalar seçtiğiniz konuma kaydedilir ve çalıştırılmaz.
+
+## Çevrimdışı testler
+
+```powershell
+.\tests\test.ps1
+```
+
+[SDK](https://github.com/pwfauth/pwfauth-dotnet) · [PWF Auth](https://pwfauth.com/) · [YouTube](https://www.youtube.com/@pwfauth) · [MIT](LICENSE)
